@@ -42,6 +42,7 @@ button:disabled{opacity:.3}
 </main>
 <section id="story">
 <div id="bars"></div>
+<button id="mute" style="align-self:flex-end;background:none;font-weight:800;padding:10px 0">Sound off</button>
 <div id="card" aria-live="polite"></div>
 <nav><button id="back">Back</button><button id="home">Close</button><button id="next">Next</button></nav>
 </section>
@@ -54,6 +55,7 @@ let f, i;
 const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 $("open").onclick = async () => {
   $("msg").textContent = "Opening…";
+  startMusic();
   try {
     const code = new TextEncoder().encode($("code").value.trim().toLowerCase());
     const base = await crypto.subtle.importKey("raw", code, "PBKDF2", false, ["deriveKey"]);
@@ -66,6 +68,7 @@ $("open").onclick = async () => {
         $("story").style.display = "flex"; show(); return;
       } catch (e) {}
     }
+    stopMusic();
     $("msg").textContent = "That code didn’t work. Check it and try again.";
   } catch (e) { $("msg").textContent = "This browser couldn’t open it. Try Chrome or Safari."; }
 };
@@ -83,7 +86,37 @@ function show() {
 }
 $("next").onclick = () => { i++; show(); };
 $("back").onclick = () => { i--; show(); };
-$("home").onclick = () => $("story").style.display = "none";
+$("home").onclick = () => { $("story").style.display = "none"; stopMusic(); };
+
+// Music: plays song.mp3 if it sits next to index.html, otherwise a built-in tune
+const song = new Audio("song.mp3");
+song.loop = true;
+let ctx, timer, step = 0, playing = false;
+function tune() {
+  const notes = [523, 659, 784, 659, 440, 523, 659, 523, 349, 440, 523, 440, 392, 494, 587, 494];
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+  o.type = "triangle";
+  o.frequency.value = notes[step++ % notes.length];
+  g.gain.setValueAtTime(0.12, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+  o.connect(g).connect(ctx.destination);
+  o.start(t); o.stop(t + 0.6);
+}
+function startMusic() {
+  stopMusic();
+  playing = true;
+  $("mute").textContent = "Sound off";
+  const A = window.AudioContext || window.webkitAudioContext;
+  if (A) { ctx = ctx || new A(); ctx.resume(); }
+  song.play().catch(() => { if (playing && ctx && !timer && song.error) timer = setInterval(tune, 320); });
+}
+function stopMusic() {
+  playing = false;
+  song.pause();
+  clearInterval(timer); timer = null;
+  $("mute").textContent = "Sound on";
+}
+$("mute").onclick = () => playing ? stopMusic() : startMusic();
 </script>
 </body>
 </html>
