@@ -70,7 +70,9 @@ $("open").onclick = async () => {
   } catch (e) { $("msg").textContent = "This browser couldn’t open it. Try Chrome or Safari."; }
 };
 function show() {
-  $("story").style.background = colors[i];
+  // colour the page itself so the phone's top and bottom bars follow each card
+  document.documentElement.style.background = document.body.style.background = colors[i];
+  document.querySelector("main").style.visibility = "hidden";
   $("bars").innerHTML = titles.map((_, n) => `<i class="${n <= i ? "on" : ""}"></i>`).join("");
   const h = document.createElement("h2"), v = document.createElement("div");
   h.textContent = i ? titles[i] : "Happy New Year";
@@ -84,7 +86,11 @@ function show() {
 }
 $("next").onclick = () => { i++; show(); };
 $("back").onclick = () => { i--; show(); };
-$("home").onclick = () => $("story").style.display = "none";
+$("home").onclick = () => {
+  $("story").style.display = "none";
+  document.documentElement.style.background = document.body.style.background = "";
+  document.querySelector("main").style.visibility = "";
+};
 </script>
 </body>
 </html>
