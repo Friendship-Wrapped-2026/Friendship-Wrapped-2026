@@ -93,22 +93,26 @@ const song = new Audio("song.mp3");
 song.loop = true;
 let ctx, timer, step = 0, playing = false;
 function tune() {
-  const notes = [523, 659, 784, 659, 440, 523, 659, 523, 349, 440, 523, 440, 392, 494, 587, 494];
+  // Auld Lang Syne: [pitch, beats]
+  const notes = [[392,1],[523,1.5],[523,.5],[523,1],[659,1],[587,1.5],[523,.5],[587,1],[659,1],[523,1.5],[523,.5],[659,1],[784,1],[880,3],[880,1],[784,1.5],[659,.5],[659,1],[523,1],[587,1.5],[523,.5],[587,1],[659,1],[523,1.5],[440,.5],[440,1],[392,1],[523,3]];
+  const [freq, beats] = notes[step++ % notes.length], len = beats * 0.55;
   const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
   o.type = "triangle";
-  o.frequency.value = notes[step++ % notes.length];
-  g.gain.setValueAtTime(0.12, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.14, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + len);
   o.connect(g).connect(ctx.destination);
-  o.start(t); o.stop(t + 0.6);
+  o.start(t); o.stop(t + len);
+  timer = setTimeout(tune, len * 1000);
 }
 function startMusic() {
   stopMusic();
   playing = true;
+  step = 0;
   $("mute").textContent = "Sound off";
   const A = window.AudioContext || window.webkitAudioContext;
   if (A) { ctx = ctx || new A(); ctx.resume(); }
-  song.play().catch(() => { if (playing && ctx && !timer && song.error) timer = setInterval(tune, 320); });
+  song.play().catch(() => { if (playing && ctx && !timer && song.error) tune(); });
 }
 function stopMusic() {
   playing = false;
