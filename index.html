@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Friendship Wrapped 2026</title>
+<meta name="claude:search" content="A Spotify Wrapped-style recap of a friend group's 2026. Enter your code and tap through full-screen colour cards with friendship stats, memories and a friendship personality.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3efff;--ink:#1d1147;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#140b33;--ink:#f3efff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#140b33;--ink:#f3efff;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:28px 18px}
+h1{font-size:clamp(3rem,16vw,4.6rem);line-height:.9;font-weight:800;letter-spacing:-.03em}
+main p{margin:14px 0 22px}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+#list button{padding:22px 10px;font-weight:800;font-size:1.15rem;color:#1d1147;border-radius:18px;overflow-wrap:anywhere}
+#story{position:fixed;inset:0;display:none;flex-direction:column;max-width:460px;margin:auto;color:#1d1147;padding:calc(14px + env(safe-area-inset-top,0px)) 22px calc(18px + env(safe-area-inset-bottom,0px))}
+#bars{display:flex;gap:4px}
+#bars i{flex:1;height:4px;background:#1d114733;border-radius:4px}
+#bars i.on{background:#1d1147}
+#card{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;gap:14px;overflow-wrap:anywhere}
+#card h2{font-size:1.5rem;font-weight:500}
+#card div{font-size:clamp(2.4rem,11vw,3.6rem);line-height:1;font-weight:800}
+#card div.num{font-size:9rem}
+#story nav{display:flex;gap:8px}
+#story nav button{flex:1;padding:14px;border-radius:40px;background:#1d1147;color:#fff;font-weight:800}
+button:focus-visible{outline:3px solid #7b4dff;outline-offset:2px}
+button:disabled{opacity:.3}
+</style>
+</head>
+<body>
+<main>
+<h1>Friendship Wrapped 2026</h1>
+<p>Enter your secret code to see your year.</p>
+<input id="code" aria-label="Secret code" autocomplete="off" autocapitalize="none">
+<button id="open">Open my Wrapped</button>
+<p id="msg" role="status"></p>
+</main>
+<section id="story">
+<div id="bars"></div>
+<div id="card" aria-live="polite"></div>
+<nav><button id="back">Back</button><button id="home">Close</button><button id="next">Next</button></nav>
+</section>
+<script>
+const salt = "smFjmySpC8e0UqqZ/flQ3g==", boxes = [["tK2RnPUAxEUp/2lU", "8f7Ea/pcl8zKTz8E5Jzyh9iWsQ1ejOw1Uh5OEX4N4YfG+JRyTGE1wklycBNN4kgd3zT7429tZoaP98jpa+/Hmy49SfFnSI8U4d8+rqpaqk2EfX8JmwPFobe0urc1kxR/6sdvHSARzLz+1RB9fKdRRLC/16Qa64jBu+wh6t99hJwhwn29eHEOeIdFv19uXWsU6UsYSCg="], ["RE/5oZOiC67QypBj", "aZqZh0rl0sSKE1N8i37g+dtguba+AF/vtJTZdgTTfMrerlQrbnO0UHlKMY/94/ne5SyuoQ7nLKR8PzeeQAIJ+hAMP124Obm8IoIyAVH2w+LCKL+MHMzfJaGkZl6Oz0xFnCLKGdcFTfybK+ZrjRehUsa9EiCfkOesBph2OQEd/HB9JLn6KA8zyyeFuePopgpcMEx6gBmn4SOAmaAMPpdW+gUvgGtqbS5Dv58D5hJUjxkYmOhdTzA0QfH9WsHvgVWzCCCZtZa+vuMQv0s3DrNHYkbndFZ8rG7t7LVxVofqlFgIty68SYVnHL0ggHaV4cepOzIeS3PML8yATg=="], ["wgKzK0JlLfTE1K9f", "fqIsFTLzGgnsYJHbqNwVRIdWWnBuRRKg4k/gGqHHvwivP7mpxcaDa4cAcDXuN2I8ErcX3wWtr1g+WAKoNbbACkC7Do8gV2Ryi6+LVR86NvcJZX6kiwTzNtKMWeouVxVu8BauJZG0SoRKX0EKzsJYIqbgWRGu7y1k3AJecOiXzAjXmT6cP0Ickroe2G81rIw/0qjUyPPgjk02BaQmnCk="], ["2yKge5+fT647W6rU", "wOLyEYKVseLA7cR90cCrm/lQ/cT5lOlCpt2NWZBCYskwZhfXxIAvO+I0dsaM18veNUUbc1boAACsmq5kdap2T5wZRsyFv3COqyCXnaoFhhlKxTltETo7zCBVnm5o9n8nNyCv4uLrKpxkO7G8PhXQAaOhnkkZN6KjYeWV2stGt/UR7X9GRlCh4/nhdirHdCNXDQr8UNFmbCm5L0ckGyrGrxom"], ["EP3e1+LUHJx5y03/", "ZwupMmxV+Zl9CGR+DyB6Oiv5T4Fm+GNOwiVVEMDqaOMyBENulc6hi9lsw2WP5FLqETT30kGbj5ErKcNZ7aySVxWz7ndD0pjH38J/QnGrIWyX+T/pMbOWdqnj19D5kqfKwPxQelOuAG8/rRN/TAC85O33h83TfBN8dJ45nDjGH6xOId0MxhGbRnVqJJdIad/mmmQPEElgv1hk81sTFrDaf7HSPFWMtqgUxiopmyIxSLeULJgeGVBEcj5upGoDyDChVoihoEdY6vZJ8Z+w5c1QE3jgt4nN+l/H+1Yvupaou68H0B9Ppy/jQgq2sA=="], ["8ryeR7EgQx7Fa/Zh", "oi3oFz/iwbRgmYEItR1YxvCb+DvYB6XvA/qbMEejyCnguGXStCe7wmEGvVMvUrhO0LNoC3C981C+PPetJQzDNDpOF4dwGNjxdW1895Rlkep4/nx2wAEJXZcVZgmEH6hE8esEpv3VXz5cCCwHl9GU6WQlbwl7aoJT9ECwxaqAJY4DvJ9BoDcQB5fUomFCwpF3Ij5aEcZxwjGkUMRJtHATBQE53WHAPbMj9un9+pgbvz8="], ["VwX7PujEPf7IfeK2", "/PDwNS0iL4y1FRxoEniOAT3AIW2TXFQPRGNvz60Z91JoSKFJFZhqDBvRfIi8ixZBwQ9M1iR7OXpleC4Yz6sHGxTRA6JGwD3EbHCbdmTgnbFETejnZVJxnkjT02islBNgt3icw6GIPXT094GBewpSYaz+9Acg5Cw+UheJLXVnDBPAVWOl4JnddsVsCbKocgC4/S0/IzFiHYadnPcKCsUmDqjxKreQnaDRdJS162crdr+43GER/5b4ukFBD99vG7JKpVI3cm0="], ["pB/Rv3gNfUzwElwV", "wUByp32ji6/iWzbVPVkecy7gl3M/JkKo+fOPtr98JVsnqmCQCVHGtirZ5txNdu0ysh8d3vsvuCJSs1vYchYLccyzBu9soapTR1XJ7P7fhUZ0QwhIjYMs51mwEUzKYVV8mG9cz9Dg8eiZwMOBwQjVbS+RaKvNP5xNHHEHNsBhe2XzjMvq7PWbyizInFDZgMmTBh9VL36H2BEIb5mzWvqyqbdhkSnJnqtBmBVq0sV0mlYnBLxAfC/i0aUS85NLJLdTv+bH335JIaArXIBH19ehtxvZp2yk/J1bN4jP138="], ["zNCBM6mNTXIJ+Vx0", "dV+9o93iBWo2EesX+DszohHP5M5yiGB7MMX4lAjIOED017sekG/ZvkjT1fj9LFQTFwEB+mBvQmVhMPhgBh3tcCdR9TBkrev0/Jey7DseDfJJlEsRGU6FFLnc2FdKvOqIzFcxWb5EUkTEBLoe7pw8dgaiZr9XSXDGno1Cs0KCnUxUn9XZsObxTTbTZKEwx7lACaIrhX8MLMSbgbyhoxnQjmmRA/GqP4QJvccT/8fctUzbu1DXDuI0PQafxU7mQJ8HKZnwiBpd+26iXOWyo6dvImhA4ONWlsR5OrS3sZCWg+WPIfZmrm/BYhy9OL93Tj0rtFWXKUeqk9+kw+MSjHB25uA="], ["EInl8CYcBiFgVVZ2", "Zk6wtWwygKDwPTEx7jcffMouxKOF6QW4VoNALWj8yksKURZqM9fjWKvJm+sN3Ego9MKjFlqvhSfumVIfjsoUww0YmJnowgIH3NcbjLPbFNfaD8QjTxpe0XEGjIHHaNonKH5xaym3ycgUdIn+4HhujYeOG1S6K1QEByNI9vWAvJAhVF62wX9W9QhXiHhnRKGyedc2Vp9jN/6Tmxlk2WNNiBWe2RZiyIHEyN84yvKmZMRoPlKtowuVEOFPESN1fBOPQU4bT/6QStKqCZ21EjihwZBVOAUt4wv52JMrNfGdYk7QICVUjMlvdto4Pq9zYBcVcrFjSyppEt4wCdHExpabgc80q0M="], ["eOXh0DhLt9LGpsbT", "km8+ymDUhLcDM9PUzNuqr3zWmSX8fMiZfvJwc1PAt4qySQ7fShLs7iLjw3iRqCcLJFNFueuVObFavyZAsgZandy1zEQ8eB3+SCmupsOZSanZiL0zOarPyvE/IrSisBmM4MWJNIUYfZFJwV+2ilQdp81W8mOm+gWg4GTis6sZ8GZ08YUelyX7Wwh8yDO7sXboFT1Gk1ouN0ftHceM1uUU/ACNyiAFNjCp1B3h89OV0EKPOAgbp36dt7BVvyfjlKMNyHLpEZB3CffeFZllEwJDS9kA1RzdHqTfuT9BnaUY3//oyNntEw=="], ["jTQLFHCx2ALzsnhc", "gH86p3RYgtt2GHzlmK6So/NbPFF+tzwyVRy+aM3DlAjswwfZgEeKSCxh923ReYikqjcnje2MRiw2JXRc1Bz6uFp8Z9sCgj0m6jtST2lC+Qa0RiCMEsucCdC8wJvVvCLQxdOdRVEBg/bMpIumnQWxyqd3PJFfI7C2y5P+qMc1XCKLqhAAEd2B7gN6brq4w2lf8qSel++FW2DzFkPFHmUM7v4idkBJDZJK1cv/EPo1HlXLGFhWy3MYCg=="], ["W/+m6eU2w6b09vqu", "8mH+K4Nft0DPaxdQnEDvcMRFQe+bDb/pWgCVF3OzAF2Z+HFQ+GQ9TwnFwd5qH2JPEwvJ5uj5It2Boaq2rjtsO1j1IBSQlkKcyDm282IAPye//KqWaF7N+iQ9zuPSBAecylB9pFvsKClKzCHDk7mAjmUD/4Va5OCy13idq1mFqGAmP4DGa5N8WOaeivV+mGlhKj/BLDQ9z4R6Y3O/F5wr92QqDBk+4mSzfhowE/dj"]];
+const titles = ["","Years we've known each other","Our funniest memory","You never stop saying","Pictures of us together","Your most iconic moment","Your friendship personality is"];
+const colors = ["#c6f432","#ff8fc7","#ffb23e","#5ee6d0","#b7a0ff","#ffe14d","#ff8a73"];
+const $ = id => document.getElementById(id);
+let f, i;
+const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+$("open").onclick = async () => {
+  $("msg").textContent = "Opening…";
+  try {
+    const code = new TextEncoder().encode($("code").value.trim().toLowerCase());
+    const base = await crypto.subtle.importKey("raw", code, "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:bytes(salt), iterations:200000, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+    for (const [iv, data] of boxes) {
+      try {
+        const out = await crypto.subtle.decrypt({name:"AES-GCM", iv:bytes(iv)}, key, bytes(data));
+        f = JSON.parse(new TextDecoder().decode(out));
+        i = 0; $("msg").textContent = ""; $("code").value = "";
+        $("story").style.display = "flex"; show(); return;
+      } catch (e) {}
+    }
+    $("msg").textContent = "That code didn’t work. Check it and try again.";
+  } catch (e) { $("msg").textContent = "This browser couldn’t open it. Try Chrome or Safari."; }
+};
+function show() {
+  $("story").style.background = colors[i];
+  $("bars").innerHTML = titles.map((_, n) => `<i class="${n <= i ? "on" : ""}"></i>`).join("");
+  const h = document.createElement("h2"), v = document.createElement("div");
+  h.textContent = i ? titles[i] : "Happy New Year";
+  v.textContent = i ? (f[i] ?? "Coming soon") : f[0] + ", this was our year.";
+  if (typeof f[i] === "number") v.className = "num";
+  else if (i && String(f[i]).length > 30) v.style.fontSize = "2rem";
+  $("card").replaceChildren(h, v);
+  $("back").disabled = i === 0;
+  $("next").disabled = i === 6;
+}
+$("next").onclick = () => { i++; show(); };
+$("back").onclick = () => { i--; show(); };
+$("home").onclick = () => $("story").style.display = "none";
+</script>
+</body>
+</html>
